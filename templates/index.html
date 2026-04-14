@@ -1,0 +1,631 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🎵 AI Music Generator</title>
+    <meta name="description" content="Generate unique music from text prompts using AI-powered melody synthesis">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-primary: #0a0a0f;
+            --bg-secondary: #12121a;
+            --bg-card: rgba(22, 22, 35, 0.85);
+            --bg-glass: rgba(255, 255, 255, 0.04);
+            --border-subtle: rgba(255, 255, 255, 0.06);
+            --border-glow: rgba(139, 92, 246, 0.3);
+            --text-primary: #f0f0f5;
+            --text-secondary: #8888a0;
+            --text-muted: #55556a;
+            --accent-violet: #8b5cf6;
+            --accent-violet-dim: rgba(139, 92, 246, 0.15);
+            --accent-pink: #ec4899;
+            --accent-cyan: #06b6d4;
+            --accent-emerald: #10b981;
+            --gradient-main: linear-gradient(135deg, #8b5cf6, #ec4899, #06b6d4);
+            --gradient-card: linear-gradient(135deg, rgba(139,92,246,0.08), rgba(236,72,153,0.05));
+            --shadow-glow: 0 0 40px rgba(139, 92, 246, 0.15);
+            --radius: 16px;
+            --radius-sm: 10px;
+            --transition: 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Inter', -apple-system, sans-serif;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* Animated background */
+        .bg-effects {
+            position: fixed;
+            inset: 0;
+            z-index: 0;
+            pointer-events: none;
+        }
+        .bg-orb {
+            position: absolute;
+            border-radius: 50%;
+            filter: blur(120px);
+            opacity: 0.25;
+            animation: float 15s ease-in-out infinite;
+        }
+        .bg-orb:nth-child(1) {
+            width: 500px; height: 500px;
+            background: var(--accent-violet);
+            top: -10%; left: -5%;
+            animation-delay: 0s;
+        }
+        .bg-orb:nth-child(2) {
+            width: 400px; height: 400px;
+            background: var(--accent-pink);
+            bottom: -10%; right: -5%;
+            animation-delay: -5s;
+        }
+        .bg-orb:nth-child(3) {
+            width: 350px; height: 350px;
+            background: var(--accent-cyan);
+            top: 40%; left: 50%;
+            animation-delay: -10s;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translate(0, 0) scale(1); }
+            33% { transform: translate(30px, -30px) scale(1.05); }
+            66% { transform: translate(-20px, 20px) scale(0.95); }
+        }
+
+        /* Layout */
+        .container {
+            position: relative;
+            z-index: 1;
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 40px 24px 60px;
+        }
+
+        /* Header */
+        header {
+            text-align: center;
+            margin-bottom: 48px;
+        }
+        .logo {
+            font-size: 48px;
+            margin-bottom: 8px;
+            animation: pulse 2s ease-in-out infinite;
+        }
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.08); }
+        }
+        header h1 {
+            font-size: 38px;
+            font-weight: 800;
+            background: var(--gradient-main);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            letter-spacing: -1px;
+            margin-bottom: 10px;
+        }
+        header p {
+            font-size: 16px;
+            color: var(--text-secondary);
+            font-weight: 400;
+            max-width: 520px;
+            margin: 0 auto;
+            line-height: 1.6;
+        }
+
+        /* Cards */
+        .card {
+            background: var(--bg-card);
+            backdrop-filter: blur(24px);
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--radius);
+            padding: 32px;
+            margin-bottom: 24px;
+            transition: var(--transition);
+        }
+        .card:hover {
+            border-color: var(--border-glow);
+            box-shadow: var(--shadow-glow);
+        }
+        .card-title {
+            font-size: 15px;
+            font-weight: 600;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .card-title span { font-size: 18px; }
+
+        /* Form */
+        .input-group {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 16px;
+        }
+        .input-wrapper {
+            flex: 1;
+            position: relative;
+        }
+        input[type="text"] {
+            width: 100%;
+            padding: 16px 20px;
+            font-size: 16px;
+            font-family: 'Inter', sans-serif;
+            background: var(--bg-glass);
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--radius-sm);
+            color: var(--text-primary);
+            outline: none;
+            transition: var(--transition);
+        }
+        input[type="text"]:focus {
+            border-color: var(--accent-violet);
+            box-shadow: 0 0 0 3px var(--accent-violet-dim);
+        }
+        input[type="text"]::placeholder {
+            color: var(--text-muted);
+        }
+
+        .bars-select {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .bars-select label {
+            font-size: 13px;
+            color: var(--text-secondary);
+            white-space: nowrap;
+        }
+        select {
+            padding: 16px 14px;
+            font-size: 15px;
+            font-family: 'Inter', sans-serif;
+            background: var(--bg-glass);
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--radius-sm);
+            color: var(--text-primary);
+            outline: none;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+        select:focus {
+            border-color: var(--accent-violet);
+        }
+
+        .btn-generate {
+            width: 100%;
+            padding: 18px 32px;
+            font-size: 16px;
+            font-weight: 600;
+            font-family: 'Inter', sans-serif;
+            background: var(--gradient-main);
+            border: none;
+            border-radius: var(--radius-sm);
+            color: white;
+            cursor: pointer;
+            transition: var(--transition);
+            position: relative;
+            overflow: hidden;
+        }
+        .btn-generate:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 30px rgba(139, 92, 246, 0.35);
+        }
+        .btn-generate:active {
+            transform: translateY(0);
+        }
+        .btn-generate:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+        .btn-generate .loading {
+            display: none;
+        }
+        .btn-generate.is-loading .loading {
+            display: inline;
+        }
+        .btn-generate.is-loading .label {
+            display: none;
+        }
+
+        /* Prompt chips */
+        .prompt-chips {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-top: 14px;
+        }
+        .chip {
+            padding: 8px 16px;
+            font-size: 13px;
+            font-weight: 500;
+            background: var(--bg-glass);
+            border: 1px solid var(--border-subtle);
+            border-radius: 100px;
+            color: var(--text-secondary);
+            cursor: pointer;
+            transition: var(--transition);
+        }
+        .chip:hover {
+            background: var(--accent-violet-dim);
+            border-color: var(--accent-violet);
+            color: var(--accent-violet);
+        }
+
+        /* Results */
+        #results {
+            display: none;
+        }
+        #results.show {
+            display: block;
+            animation: fadeUp 0.5s ease;
+        }
+        @keyframes fadeUp {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Metadata grid */
+        .meta-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+            gap: 12px;
+            margin-bottom: 24px;
+        }
+        .meta-item {
+            background: var(--bg-glass);
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--radius-sm);
+            padding: 16px;
+            text-align: center;
+        }
+        .meta-item .value {
+            font-size: 22px;
+            font-weight: 700;
+            background: var(--gradient-main);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        .meta-item .label {
+            font-size: 12px;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-top: 4px;
+        }
+
+        /* Audio player */
+        .audio-section {
+            margin-bottom: 24px;
+        }
+        .audio-section audio {
+            width: 100%;
+            border-radius: var(--radius-sm);
+            outline: none;
+        }
+
+        /* Download buttons */
+        .download-btns {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 24px;
+        }
+        .btn-download {
+            flex: 1;
+            padding: 14px 20px;
+            font-size: 14px;
+            font-weight: 600;
+            font-family: 'Inter', sans-serif;
+            text-decoration: none;
+            text-align: center;
+            border-radius: var(--radius-sm);
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+        .btn-wav {
+            background: rgba(16, 185, 129, 0.12);
+            border: 1px solid rgba(16, 185, 129, 0.25);
+            color: var(--accent-emerald);
+        }
+        .btn-wav:hover {
+            background: rgba(16, 185, 129, 0.2);
+            transform: translateY(-2px);
+        }
+        .btn-midi {
+            background: rgba(6, 182, 212, 0.12);
+            border: 1px solid rgba(6, 182, 212, 0.25);
+            color: var(--accent-cyan);
+        }
+        .btn-midi:hover {
+            background: rgba(6, 182, 212, 0.2);
+            transform: translateY(-2px);
+        }
+
+        /* Melody notation */
+        .melody-text {
+            background: rgba(0, 0, 0, 0.3);
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--radius-sm);
+            padding: 20px;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 13px;
+            line-height: 1.7;
+            color: var(--text-secondary);
+            white-space: pre-wrap;
+            word-break: break-word;
+            max-height: 320px;
+            overflow-y: auto;
+        }
+        .melody-text::-webkit-scrollbar {
+            width: 6px;
+        }
+        .melody-text::-webkit-scrollbar-thumb {
+            background: var(--border-subtle);
+            border-radius: 3px;
+        }
+
+        /* Footer */
+        footer {
+            text-align: center;
+            padding: 40px 0 20px;
+            color: var(--text-muted);
+            font-size: 13px;
+        }
+        footer a {
+            color: var(--accent-violet);
+            text-decoration: none;
+        }
+
+        /* Visualizer */
+        .visualizer {
+            display: flex;
+            align-items: flex-end;
+            justify-content: center;
+            gap: 3px;
+            height: 60px;
+            margin-bottom: 20px;
+            opacity: 0;
+            transition: opacity 0.3s;
+        }
+        .visualizer.active {
+            opacity: 1;
+        }
+        .viz-bar {
+            width: 4px;
+            background: var(--gradient-main);
+            border-radius: 2px;
+            animation: vizBounce 0.8s ease-in-out infinite alternate;
+        }
+        @keyframes vizBounce {
+            from { height: 8px; }
+            to { height: 50px; }
+        }
+
+        /* Responsive */
+        @media (max-width: 640px) {
+            .container { padding: 24px 16px 40px; }
+            header h1 { font-size: 28px; }
+            .input-group { flex-direction: column; }
+            .download-btns { flex-direction: column; }
+            .meta-grid { grid-template-columns: repeat(2, 1fr); }
+        }
+    </style>
+</head>
+<body>
+    <div class="bg-effects">
+        <div class="bg-orb"></div>
+        <div class="bg-orb"></div>
+        <div class="bg-orb"></div>
+    </div>
+
+    <div class="container">
+        <header>
+            <div class="logo">🎵</div>
+            <h1>AI Music Generator</h1>
+            <p>Transform your ideas into melodies. Describe a mood, scene, or feeling — and let the AI compose music for you.</p>
+        </header>
+
+        <!-- Input Section -->
+        <div class="card" id="input-card">
+            <div class="card-title"><span>✨</span> Compose</div>
+            <div class="input-group">
+                <div class="input-wrapper">
+                    <input
+                        type="text"
+                        id="prompt-input"
+                        placeholder='Describe your music... e.g. "happy birthday tune"'
+                        maxlength="500"
+                        autofocus
+                    >
+                </div>
+                <div class="bars-select">
+                    <select id="bars-select">
+                        <option value="4">4 bars</option>
+                        <option value="8" selected>8 bars</option>
+                        <option value="16">16 bars</option>
+                        <option value="32">32 bars</option>
+                    </select>
+                </div>
+            </div>
+            <button class="btn-generate" id="generate-btn" onclick="generateMusic()">
+                <span class="label">🎶  Generate Music</span>
+                <span class="loading">⏳  Composing...</span>
+            </button>
+            <div class="prompt-chips">
+                <div class="chip" onclick="setPrompt('happy birthday tune')">🎂 Happy Birthday</div>
+                <div class="chip" onclick="setPrompt('calm relaxing meditation')">🧘 Calm Meditation</div>
+                <div class="chip" onclick="setPrompt('epic cinematic battle')">⚔️ Epic Battle</div>
+                <div class="chip" onclick="setPrompt('sad melancholy piano')">🌧️ Sad Piano</div>
+                <div class="chip" onclick="setPrompt('energetic dance beat')">💃 Dance Beat</div>
+                <div class="chip" onclick="setPrompt('mysterious dark suspense')">🌙 Mysterious</div>
+                <div class="chip" onclick="setPrompt('romantic love serenade')">💕 Romantic</div>
+                <div class="chip" onclick="setPrompt('playful cartoon quirky')">🎪 Playful</div>
+            </div>
+        </div>
+
+        <!-- Results Section -->
+        <div id="results">
+            <!-- Visualizer -->
+            <div class="visualizer" id="visualizer"></div>
+
+            <!-- Metadata -->
+            <div class="card">
+                <div class="card-title"><span>📊</span> Generation Details</div>
+                <div class="meta-grid">
+                    <div class="meta-item">
+                        <div class="value" id="meta-mood">—</div>
+                        <div class="label">Mood</div>
+                    </div>
+                    <div class="meta-item">
+                        <div class="value" id="meta-key">—</div>
+                        <div class="label">Key</div>
+                    </div>
+                    <div class="meta-item">
+                        <div class="value" id="meta-scale">—</div>
+                        <div class="label">Scale</div>
+                    </div>
+                    <div class="meta-item">
+                        <div class="value" id="meta-tempo">—</div>
+                        <div class="label">BPM</div>
+                    </div>
+                    <div class="meta-item">
+                        <div class="value" id="meta-notes">—</div>
+                        <div class="label">Notes</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Audio Player -->
+            <div class="card">
+                <div class="card-title"><span>🔊</span> Listen</div>
+                <div class="audio-section">
+                    <audio id="audio-player" controls></audio>
+                </div>
+                <div class="download-btns">
+                    <a class="btn-download btn-wav" id="download-wav" href="#" download>
+                        📥 Download WAV
+                    </a>
+                    <a class="btn-download btn-midi" id="download-midi" href="#" download>
+                        📥 Download MIDI
+                    </a>
+                </div>
+            </div>
+
+            <!-- Melody Text -->
+            <div class="card">
+                <div class="card-title"><span>🎼</span> Melody Notation</div>
+                <pre class="melody-text" id="melody-text"></pre>
+            </div>
+        </div>
+
+        <footer>
+            Built with ❤️ using <a href="/docs">FastAPI</a> · AI Music Generator v1.0
+        </footer>
+    </div>
+
+    <script>
+        const promptInput = document.getElementById('prompt-input');
+        const generateBtn = document.getElementById('generate-btn');
+        const resultsDiv = document.getElementById('results');
+        const visualizer = document.getElementById('visualizer');
+
+        // Create visualizer bars
+        for (let i = 0; i < 30; i++) {
+            const bar = document.createElement('div');
+            bar.className = 'viz-bar';
+            bar.style.animationDelay = `${i * 0.05}s`;
+            visualizer.appendChild(bar);
+        }
+
+        function setPrompt(text) {
+            promptInput.value = text;
+            promptInput.focus();
+        }
+
+        // Enter key support
+        promptInput.addEventListener('keydown', function(e) {
+            if (e.key === 'Enter') generateMusic();
+        });
+
+        async function generateMusic() {
+            const prompt = promptInput.value.trim();
+            if (!prompt) {
+                promptInput.focus();
+                return;
+            }
+
+            const numBars = parseInt(document.getElementById('bars-select').value);
+
+            // Show loading state
+            generateBtn.classList.add('is-loading');
+            generateBtn.disabled = true;
+
+            try {
+                const response = await fetch('/generate-music', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ prompt, num_bars: numBars }),
+                });
+
+                if (!response.ok) {
+                    const error = await response.json();
+                    throw new Error(error.detail || 'Generation failed');
+                }
+
+                const data = await response.json();
+
+                // Update metadata
+                document.getElementById('meta-mood').textContent = data.mood.charAt(0).toUpperCase() + data.mood.slice(1);
+                document.getElementById('meta-key').textContent = data.key;
+                document.getElementById('meta-scale').textContent = data.scale;
+                document.getElementById('meta-tempo').textContent = data.tempo;
+                document.getElementById('meta-notes').textContent = data.num_notes;
+
+                // Set audio player
+                const audioPlayer = document.getElementById('audio-player');
+                audioPlayer.src = data.wav_url;
+
+                // Set download links
+                document.getElementById('download-wav').href = data.wav_url;
+                document.getElementById('download-midi').href = data.midi_url;
+
+                // Set melody text
+                document.getElementById('melody-text').textContent = data.result;
+
+                // Show results
+                resultsDiv.classList.add('show');
+                visualizer.classList.add('active');
+
+                // Scroll to results
+                resultsDiv.scrollIntoView({ behavior: 'smooth', block: 'start' });
+
+                // Auto-play audio
+                audioPlayer.load();
+
+            } catch (error) {
+                alert('Error: ' + error.message);
+            } finally {
+                generateBtn.classList.remove('is-loading');
+                generateBtn.disabled = false;
+            }
+        }
+    </script>
+</body>
+</html>
